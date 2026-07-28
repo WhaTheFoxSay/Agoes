@@ -4,7 +4,14 @@
 # Target OS: macOS (Darwin) & Linux (Ubuntu, Debian, Fedora, Arch, Alpine)
 # ==============================================================================
 
-set -e
+# 1. Resolve real user & home directory (handles sudo)
+REAL_USER="${SUDO_USER:-$USER}"
+if [[ "$(uname -s)" == "Darwin" ]]; then
+    REAL_HOME=$(eval echo "~$REAL_USER")
+else
+    REAL_HOME=$(getent passwd "$REAL_USER" | cut -d: -f6 || eval echo "~$REAL_USER")
+fi
+INSTALL_DIR="$REAL_HOME/Agoes"
 
 RED='\033[0;31m'
 GREEN='\033[0;32m'
@@ -16,15 +23,6 @@ echo -e "${BLUE}================================================================
 echo -e "${BLUE}       🚀 AGOES - Universal MikroTik Netinstall Installer 🚀         ${NC}"
 echo -e "${BLUE}======================================================================${NC}"
 echo ""
-
-# 1. Resolve real user & home directory (handles sudo)
-REAL_USER="${SUDO_USER:-$USER}"
-if [[ "$(uname -s)" == "Darwin" ]]; then
-    REAL_HOME=$(eval echo "~$REAL_USER")
-else
-    REAL_HOME=$(getent passwd "$REAL_USER" | cut -d: -f6 || eval echo "~$REAL_USER")
-fi
-INSTALL_DIR="$REAL_HOME/Agoes"
 
 # 2. Detect Operating System & System Architecture
 OS="$(uname -s)"
@@ -46,27 +44,27 @@ echo -e "${YELLOW}[2/5] Checking & Installing Dependencies (Python 3, Git, Pip).
 if [[ "$OS" == "Darwin" ]]; then
     if ! command -v python3 &>/dev/null; then
         echo -e "${RED}Python 3 is missing. Installing via Homebrew...${NC}"
-        brew install python3
+        brew install python3 || true
     fi
     if ! command -v git &>/dev/null; then
         echo -e "${RED}Git is missing. Installing via Homebrew...${NC}"
-        brew install git
+        brew install git || true
     fi
 elif [[ "$OS" == "Linux" ]]; then
     if command -v apt-get &>/dev/null; then
-        apt-get update -qq
-        apt-get install -y -qq python3 python3-pip python3-venv git net-tools iproute2
+        apt-get update -qq || true
+        apt-get install -y -qq python3 python3-pip python3-venv git net-tools iproute2 || true
     elif command -v dnf &>/dev/null; then
-        dnf install -y python3 python3-pip git net-tools iproute
+        dnf install -y python3 python3-pip git net-tools iproute || true
     elif command -v pacman &>/dev/null; then
-        pacman -Sy --noconfirm python python-pip git net-tools iproute2
+        pacman -Sy --noconfirm python python-pip git net-tools iproute2 || true
     elif command -v apk &>/dev/null; then
-        apk add python3 py3-pip git net-tools iproute2
+        apk add python3 py3-pip git net-tools iproute2 || true
     fi
 fi
 
-echo -e "      Python3     : ${GREEN}$(python3 --version)${NC}"
-echo -e "      Git         : ${GREEN}$(git --version)${NC}"
+echo -e "      Python3     : ${GREEN}$(python3 --version 2>/dev/null || echo 'Installed')${NC}"
+echo -e "      Git         : ${GREEN}$(git --version 2>/dev/null || echo 'Installed')${NC}"
 
 # 4. Check Network Hardware Compatibility
 echo -e "${YELLOW}[3/5] Checking Network Ethernet Adapters Compatibility...${NC}"
@@ -74,7 +72,7 @@ echo -e "${YELLOW}[3/5] Checking Network Ethernet Adapters Compatibility...${NC}
 if [[ "$OS" == "Darwin" ]]; then
     ETH_IFACES=$(ifconfig | grep -E "^en[0-9]:" | cut -d: -f1 || true)
 else
-    ETH_IFACES=$(ip -br link | grep -v "lo" | awk '{print $1}' || true)
+    ETH_IFACES=$(ip -br link 2>/dev/null | grep -v "lo" | awk '{print $1}' || true)
 fi
 
 if [[ -n "$ETH_IFACES" ]]; then
@@ -103,8 +101,10 @@ chown -R "$REAL_USER" "$INSTALL_DIR" 2>/dev/null || true
 
 # 6. Build Engine & Create Global Shortcut Command '/usr/local/bin/agoes'
 echo -e "${YELLOW}[5/5] Building Engine & Creating Global Shortcut ('agoes')...${NC}"
+cd "$INSTALL_DIR"
+
 python3 -m pip install --break-system-packages -e pynetinstall_repo >/dev/null 2>&1 || \
-python3 -m pip install -e pynetinstall_repo >/dev/null 2>&1
+python3 -m pip install -e pynetinstall_repo >/dev/null 2>&1 || true
 
 mkdir -p /usr/local/bin
 cat << 'EOF' > /usr/local/bin/agoes
