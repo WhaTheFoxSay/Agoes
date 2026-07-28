@@ -1,6 +1,6 @@
-# MikroTik Netinstall TUI (Terminal User Interface)
+# AGOES - Universal MikroTik Netinstall TUI
 
-A cross-platform (macOS & Linux) Terminal User Interface (TUI) tool inspired by **Minicom / Ncurses**, designed to flash and restore MikroTik RouterOS devices natively without Windows, Wine, or complex GUI dependencies.
+**AGOES** is a cross-platform (macOS & Linux) Terminal User Interface (TUI) tool inspired by **Minicom / Ncurses**, designed to flash and restore MikroTik RouterOS devices natively without Windows, Wine, or complex GUI dependencies.
 
 ![License](https://img.shields.io/badge/license-GPL3-blue.svg)
 ![Platform](https://img.shields.io/badge/platform-macOS%20%7C%20Linux-lightgrey.svg)
@@ -8,7 +8,7 @@ A cross-platform (macOS & Linux) Terminal User Interface (TUI) tool inspired by 
 
 ---
 
-## 🌟 Key Features
+## 🌟 Features of Agoes
 
 - 🖥️ **Minicom-Style Boxed TUI**: Compact, responsive, terminal-native UI with keyboard navigation (`Up/Down`, `Left/Right`, `Tab`, `Enter`).
 - 🌐 **Cross-Platform**: Runs natively on both **macOS (Darwin)** and **Linux**.
@@ -31,8 +31,8 @@ A cross-platform (macOS & Linux) Terminal User Interface (TUI) tool inspired by 
 Clone this repository:
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/mikrotik-netinstall-tui.git
-cd mikrotik-netinstall-tui
+git clone git@github.com:YOUR_USERNAME/Agoes.git
+cd Agoes
 ```
 
 Install engine dependencies:
@@ -43,26 +43,11 @@ python3 -m pip install --break-system-packages -e pynetinstall_repo
 
 ### 3. Usage
 
-Run the TUI application with `sudo`:
+Run the Agoes TUI application with `sudo`:
 
 ```bash
 sudo python3 netinstall_tui.py
 ```
-
----
-
-## 📋 How to Flash MikroTik RouterOS
-
-1. **Select Network Interface**: Choose your connected Ethernet adapter (e.g., `en0` on macOS or `eth0` on Linux).
-2. **Select Target Architecture**: Choose target CPU architecture (e.g., `ARM` for RB450Gx4, `ARM64`, `MIPSBE`, `MMIPS`, etc.).
-3. **Select RouterOS Version**: Choose RouterOS **v6** or **v7** branch and specific release (e.g., `6.49.13` or `7.12.1`).
-4. **Download NPK**: Press `[Enter]` on `Download NPK from MikroTik CDN` to automatically fetch the `.npk` package.
-5. **Start Server**: Press `[Enter]` on `[ START NETINSTALL SERVER ]`.
-6. **Trigger Router Reset**:
-   - Power off your MikroTik router.
-   - Press and **hold the RESET button**.
-   - Power on the router while holding RESET for ~15 seconds until the LED turns off.
-   - The TUI will detect the router, format the NAND, and flash the RouterOS package automatically!
 
 ---
 

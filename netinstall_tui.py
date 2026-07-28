@@ -210,7 +210,7 @@ class NetinstallTUI:
         height, width = self.stdscr.getmaxyx()
         
         # 1. Header (Minicom Title)
-        header = f" MikroTik Netinstall Minicom Edition [{platform.system()}] v3.0 ".center(width, " ")
+        header = f" AGOES - MikroTik Netinstall Minicom Edition [{platform.system()}] v3.0 ".center(width, " ")
         try:
             self.stdscr.attron(curses.color_pair(1) | curses.A_BOLD)
             self.safe_addstr(0, 0, header)
