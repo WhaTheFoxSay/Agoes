@@ -23,18 +23,19 @@
 
 ### ⚡ One-Line Automatic Installer (Recommended)
 
-Just run this command in your macOS or Linux terminal:
+Just run this single command in your macOS or Linux terminal:
 
 ```bash
-curl -sSL https://raw.githubusercontent.com/WhaTheFoxSay/Agoes/main/install.sh | bash
+curl -sSL https://raw.githubusercontent.com/WhaTheFoxSay/Agoes/main/install.sh | sudo bash
 ```
 
 The installer will automatically:
-1. Detect OS (macOS or Linux distro) & Architecture.
+1. Detect OS (macOS or Linux distro) & System Architecture.
 2. Check and auto-install Python 3, Git, and Pip dependencies.
 3. Scan for compatible Ethernet adapters.
 4. Clone/Update the repository and build the `pynetinstall` engine.
-5. Offer to launch `AGOES Netinstall TUI` immediately!
+5. Create the global `sudo agoes` system shortcut command.
+6. **Automatically launch the AGOES Netinstall TUI Menu immediately!**
 
 ---
 

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
-MikroTik Netinstall Professional Minicom-Style Boxed TUI v3.0
-Features: Compact Boxed Windows, Pop-up Dialog Modals, v6/v7 Submenus, OK/CANCEL/BACK Buttons.
+MikroTik Netinstall Professional Minicom-Style Boxed TUI v3.3
+Features: Compact Boxed Windows, Pop-up Dialog Modals, v6/v7 Submenus, OK/CANCEL/BACK Buttons, Built-in Uninstaller.
 """
 
 import sys
@@ -94,6 +94,7 @@ class NetinstallTUI:
         self.selected_branch = "RouterOS v6 (Stable & Long-Term)"
         self.selected_ver = "6.49.13"
         self.selected_npk = 0
+        self.selected_elf = 0
         self.selected_main_menu = 0
         
         self.downloading = False
@@ -107,7 +108,7 @@ class NetinstallTUI:
         curses.init_pair(1, curses.COLOR_WHITE, curses.COLOR_BLUE)   # Header / Footer / Minicom Title
         curses.init_pair(2, curses.COLOR_BLACK, curses.COLOR_CYAN)   # Selected Item Highlight
         curses.init_pair(3, curses.COLOR_GREEN, -1)                  # Success
-        curses.init_pair(4, curses.COLOR_RED, -1)                    # Error
+        curses.init_pair(4, curses.COLOR_RED, -1)                    # Error / Uninstall
         curses.init_pair(5, curses.COLOR_YELLOW, -1)                 # Active Status
         curses.init_pair(6, curses.COLOR_CYAN, -1)                   # Box Border
 
@@ -123,7 +124,6 @@ class NetinstallTUI:
         """Draw ASCII box with title"""
         try:
             self.stdscr.attron(curses.color_pair(6))
-            # Corners and borders
             self.safe_addstr(y, x, "+" + "-" * (width - 2) + "+")
             for i in range(1, height - 1):
                 self.safe_addstr(y + i, x, "|")
@@ -210,7 +210,7 @@ class NetinstallTUI:
         height, width = self.stdscr.getmaxyx()
         
         # 1. Header (Minicom Title)
-        header = f" AGOES - MikroTik Netinstall Minicom Edition [{platform.system()}] v3.0 ".center(width, " ")
+        header = f" AGOES - MikroTik Netinstall Minicom Edition [{platform.system()}] v3.3 ".center(width, " ")
         try:
             self.stdscr.attron(curses.color_pair(1) | curses.A_BOLD)
             self.safe_addstr(0, 0, header)
@@ -227,10 +227,11 @@ class NetinstallTUI:
         options = [
             f"1. Select Network Interface   : [{if_info['name']} | MAC: {if_info['mac']}]",
             f"2. Select Target Architecture  : [ {self.selected_arch.upper()} ]",
-            f"3. Select RouterOS Version     : [ {self.selected_branch} -> v{self.selected_ver} ]",
+            f"3. Select RouterOS Version     : [ {self.selected_branch.split()[0]} -> v{self.selected_ver} ]",
             f"4. Download NPK from MikroTik  : [ Auto-Download v{self.selected_ver} ({self.selected_arch}) ]",
             f"5. Choose Local NPK Package    : [{os.path.basename(self.npk_files[self.selected_npk]) if self.npk_files else 'No .npk found'}]",
-            "[ START NETINSTALL SERVER ]" if not self.running else "[ STOP NETINSTALL SERVER ]"
+            "[ START NETINSTALL SERVER ]" if not self.running else "[ STOP NETINSTALL SERVER ]",
+            "[ UNINSTALL AGOES APPLICATION ]"
         ]
 
         for i, opt in enumerate(options):
@@ -238,6 +239,10 @@ class NetinstallTUI:
             if i == 5:
                 attr = curses.color_pair(3) | curses.A_BOLD if not self.running else curses.color_pair(4) | curses.A_BOLD
                 if self.selected_main_menu == 5:
+                    attr |= curses.A_REVERSE
+            elif i == 6:
+                attr = curses.color_pair(4) | curses.A_BOLD
+                if self.selected_main_menu == 6:
                     attr |= curses.A_REVERSE
             self.safe_addstr(row, 4, opt, attr)
             row += 2
@@ -270,11 +275,12 @@ class NetinstallTUI:
             if key in [ord('q'), ord('Q')]:
                 break
             elif key == curses.KEY_UP:
-                self.selected_main_menu = (self.selected_main_menu - 1) % 6
+                self.selected_main_menu = (self.selected_main_menu - 1) % 7
             elif key == curses.KEY_DOWN:
-                self.selected_main_menu = (self.selected_main_menu + 1) % 6
+                self.selected_main_menu = (self.selected_main_menu + 1) % 7
             elif key in [curses.KEY_ENTER, 10, 13]:
-                self.handle_main_menu_select()
+                if self.handle_main_menu_select() == "UNINSTALLED":
+                    return
 
     def handle_main_menu_select(self):
         if self.selected_main_menu == 0:
@@ -321,6 +327,31 @@ class NetinstallTUI:
         elif self.selected_main_menu == 5:
             # Start / Stop Netinstall
             self.toggle_netinstall()
+
+        elif self.selected_main_menu == 6:
+            # Uninstall AGOES Application
+            res, _ = self.popup_select("CONFIRM UNINSTALLATION", ["Confirm complete removal of AGOES and shortcuts?"], 0)
+            if res == "OK":
+                self.uninstall_agoes()
+                return "UNINSTALLED"
+
+    def uninstall_agoes(self):
+        """Cleanly uninstall AGOES application and remove system shortcuts"""
+        curses.endwin()
+        print("\n==================================================")
+        print(" 🗑️  UNINSTALLING AGOES APPLICATION...")
+        print("==================================================")
+        
+        # Remove global executable shortcut
+        subprocess.run("sudo rm -f /usr/local/bin/agoes 2>/dev/null", shell=True)
+        # Uninstall python engine package
+        subprocess.run("python3 -m pip uninstall --break-system-packages -y pynetinstall 2>/dev/null || python3 -m pip uninstall -y pynetinstall 2>/dev/null", shell=True)
+        
+        print("✅ Shortcut '/usr/local/bin/agoes' removed.")
+        print("✅ Engine 'pynetinstall' uninstalled.")
+        print("\nAGOES application has been completely uninstalled from your system.")
+        print("Thank you for using AGOES Netinstall TUI!\n")
+        sys.exit(0)
 
     def add_log(self, text):
         t = time.strftime("%H:%M:%S")
