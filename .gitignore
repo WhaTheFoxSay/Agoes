@@ -1,0 +1,9 @@
+# Ignore downloaded binaries and temporary files
+*.zip
+*.bin
+*.elf
+*.exe
+*.npk
+__pycache__/
+*.pyc
+.DS_Store
