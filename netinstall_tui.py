@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-MikroTik Netinstall Professional Minicom-Style Boxed TUI v3.3
+MikroTik Netinstall Professional Compact Boxed TUI v3.4
 Features: Compact Boxed Windows, Pop-up Dialog Modals, v6/v7 Submenus, OK/CANCEL/BACK Buttons, Built-in Uninstaller.
 """
 
@@ -105,7 +105,7 @@ class NetinstallTUI:
 
         curses.start_color()
         curses.use_default_colors()
-        curses.init_pair(1, curses.COLOR_WHITE, curses.COLOR_BLUE)   # Header / Footer / Minicom Title
+        curses.init_pair(1, curses.COLOR_WHITE, curses.COLOR_BLUE)   # Header / Footer / Title
         curses.init_pair(2, curses.COLOR_BLACK, curses.COLOR_CYAN)   # Selected Item Highlight
         curses.init_pair(3, curses.COLOR_GREEN, -1)                  # Success
         curses.init_pair(4, curses.COLOR_RED, -1)                    # Error / Uninstall
@@ -138,7 +138,7 @@ class NetinstallTUI:
             pass
 
     def popup_select(self, title, items, current_idx=0):
-        """Minicom-style Modal Popup Dialog with OK, CANCEL, and BACK buttons"""
+        """Modal Popup Dialog with OK, CANCEL, and BACK buttons"""
         height, width = self.stdscr.getmaxyx()
         box_h = min(len(items) + 6, height - 4)
         box_w = min(74, width - 4)
@@ -209,8 +209,8 @@ class NetinstallTUI:
         self.stdscr.clear()
         height, width = self.stdscr.getmaxyx()
         
-        # 1. Header (Minicom Title)
-        header = f" AGOES - MikroTik Netinstall Minicom Edition [{platform.system()}] v3.3 ".center(width, " ")
+        # 1. Header Title
+        header = f" AGOES - MikroTik Netinstall TUI [{platform.system()}] v3.4 ".center(width, " ")
         try:
             self.stdscr.attron(curses.color_pair(1) | curses.A_BOLD)
             self.safe_addstr(0, 0, header)
@@ -339,7 +339,7 @@ class NetinstallTUI:
         """Cleanly uninstall AGOES application and remove system shortcuts"""
         curses.endwin()
         print("\n==================================================")
-        print(" 🗑️  UNINSTALLING AGOES APPLICATION...")
+        print(" UNINSTALLING AGOES APPLICATION...")
         print("==================================================")
         
         # Remove global executable shortcut
@@ -347,8 +347,8 @@ class NetinstallTUI:
         # Uninstall python engine package
         subprocess.run("python3 -m pip uninstall --break-system-packages -y pynetinstall 2>/dev/null || python3 -m pip uninstall -y pynetinstall 2>/dev/null", shell=True)
         
-        print("✅ Shortcut '/usr/local/bin/agoes' removed.")
-        print("✅ Engine 'pynetinstall' uninstalled.")
+        print("[OK] Shortcut '/usr/local/bin/agoes' removed.")
+        print("[OK] Engine 'pynetinstall' uninstalled.")
         print("\nAGOES application has been completely uninstalled from your system.")
         print("Thank you for using AGOES Netinstall TUI!\n")
         sys.exit(0)
@@ -371,7 +371,6 @@ class NetinstallTUI:
             self.downloading = True
             self.add_log(f"Downloading: routeros-{arch}-{ver}.npk ...")
             try:
-                # SSL Fix for macOS Python certificate verification
                 import ssl
                 ssl_ctx = ssl._create_unverified_context()
                 req = urllib.request.urlopen(url, context=ssl_ctx)
