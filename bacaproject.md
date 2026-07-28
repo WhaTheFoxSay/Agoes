@@ -19,6 +19,7 @@ Dokumen ini dibuat khusus agar AI / Agentic AI pada sesi percakapan baru dapat l
 openwrt-450gx4 / AGOES
 ├── bacaproject.md               # [DOKUMEN INI] Panduan Konteks AI & Petunjuk Deploy/Git
 ├── README.md                    # Dokumentasi utama project untuk pengguna publik
+├── install.sh                   # Universal 1-Line Auto Installer Script (macOS & Linux)
 ├── netinstall_tui.py            # Main App: TUI Minicom Boxed Interface (Python Curses)
 ├── extract_bootimages.py        # Utility: Ekstraktor Kernel Bootloader ELF dari netinstall64.exe
 ├── pynetinstall.ini             # File Konfigurasi default NPK & Flashing
@@ -112,6 +113,7 @@ Jika pengguna meminta Anda (AI) untuk melakukan perubahan atau perbaikan pada pr
 | **2026-07-27** | `v2.0` | Antigravity AI & User | Patch NPK Verification (`routeros-arm`), patch UDP Subnet Broadcast routing (`192.168.1.255`), penambahan pengunduh otomatis NPK dari CDN MikroTik. |
 | **2026-07-27** | `v3.0` | Antigravity AI & User | Perombakan UI TUI ala Minicom Boxed Dialog dengan Pop-up Modal, Submenu v6/v7, tombol `[ OK ] [ CANCEL ] [ BACK ]`, dan penanganan error `safe_addstr`. |
 | **2026-07-28** | `v3.1` | Antigravity AI & User | Perilisan resmi branding **`AGOES`**, penyiapan SSH Deploy Key (`id_ed25519_agoes`), penyesuaian `IdentitiesOnly yes`, pembuatan `bacaproject.md`, dan sinkronisasi awal ke repo `WhaTheFoxSay/Agoes`. |
+| **2026-07-28** | `v3.2` | Antigravity AI & User | Penambahan One-Line Auto Installer script `install.sh` untuk deteksi otomatis spek OS, dependency, ethernet adapter, dan auto-launch TUI. |
 
 > *Catatan untuk AI / Pengembang: Selalu tambahkan baris baru pada tabel di atas setiap kali Anda melakukan pemeliharaan atau update pada repository ini.*
 

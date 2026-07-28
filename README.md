@@ -21,31 +21,31 @@
 
 ## 🚀 Quick Start
 
-### 1. Requirements
+### ⚡ One-Line Automatic Installer (Recommended)
 
-- Python 3.8 or higher
-- `sudo` privileges (required for raw network socket access during Netinstall)
-
-### 2. Installation
-
-Clone this repository:
+Just run this command in your macOS or Linux terminal:
 
 ```bash
-git clone git@github.com:YOUR_USERNAME/Agoes.git
+curl -sSL https://raw.githubusercontent.com/WhaTheFoxSay/Agoes/main/install.sh | bash
+```
+
+The installer will automatically:
+1. Detect OS (macOS or Linux distro) & Architecture.
+2. Check and auto-install Python 3, Git, and Pip dependencies.
+3. Scan for compatible Ethernet adapters.
+4. Clone/Update the repository and build the `pynetinstall` engine.
+5. Offer to launch `AGOES Netinstall TUI` immediately!
+
+---
+
+### 🛠️ Manual Installation
+
+If you prefer manual setup:
+
+```bash
+git clone https://github.com/WhaTheFoxSay/Agoes.git
 cd Agoes
-```
-
-Install engine dependencies:
-
-```bash
 python3 -m pip install --break-system-packages -e pynetinstall_repo
-```
-
-### 3. Usage
-
-Run the Agoes TUI application with `sudo`:
-
-```bash
 sudo python3 netinstall_tui.py
 ```
 
