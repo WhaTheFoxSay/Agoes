@@ -96,7 +96,22 @@ git push origin main
 
 ## 💡 6. Petunjuk Khusus Untuk AI Assistant Sesi Mendatang
 
-Jika pengguna meminta Anda (AI) untuk melakukan perubahan pada project ini di sesi baru:
-1. **BACA DOKUMEN INI (`bacaproject.md`) PERTAMA KALI**.
-2. Pastikan setiap pengujian UI Curses di `netinstall_tui.py` menggunakan fungsi aman `safe_addstr` untuk mencegah error boundary `_curses.error: addwstr() returned ERR`.
-3. Selalu pertahankan fitur pencarian otomatis interface, penanganan modal pop-up dengan tombol `[ OK ]`, `[ CANCEL ]`, `[ BACK ]`, dan pengunduhan NPK otomatis dari CDN MikroTik.
+Jika pengguna meminta Anda (AI) untuk melakukan perubahan atau perbaikan pada project ini di sesi percakapan baru:
+1. **BACA DOKUMEN INI (`bacaproject.md`) PERTAMA KALI** untuk memahami arsitektur dan riwayat project.
+2. **ATURAN WAJIB UPDATE TRACK RECORD**: Setiap kali Anda melakukan perubahan kode, perbaikan bug, atau penambahan fitur, Anda **WAJIB menambahkan catatan perubahannya pada Seksi 7 (Catatan Perubahan & Pemeliharaan)** di dokumen ini agar riwayat pemeliharaan (*track record*) selalu tercatat rapi.
+3. Pastikan setiap pengujian UI Curses di `netinstall_tui.py` menggunakan fungsi aman `safe_addstr` untuk mencegah error boundary `_curses.error: addwstr() returned ERR`.
+4. Selalu pertahankan fitur pencarian otomatis interface, penanganan modal pop-up dengan tombol `[ OK ]`, `[ CANCEL ]`, `[ BACK ]`, dan pengunduhan NPK otomatis dari CDN MikroTik.
+
+---
+
+## 📑 7. Catatan Perubahan & Pemeliharaan (Maintenance Track Record)
+
+| Tanggal | Versi | Pengubah | Ringkasan Perubahan / Maintenance |
+| :--- | :--- | :--- | :--- |
+| **2026-07-27** | `v1.0` | Antigravity AI & User | Inisialisasi awal ekstrasi kernel bootloader MikroTik `netinstall-6.49.13-id137-ARM.elf` & penyiapan `dnsmasq` + `pynetinstall`. |
+| **2026-07-27** | `v2.0` | Antigravity AI & User | Patch NPK Verification (`routeros-arm`), patch UDP Subnet Broadcast routing (`192.168.1.255`), penambahan pengunduh otomatis NPK dari CDN MikroTik. |
+| **2026-07-27** | `v3.0` | Antigravity AI & User | Perombakan UI TUI ala Minicom Boxed Dialog dengan Pop-up Modal, Submenu v6/v7, tombol `[ OK ] [ CANCEL ] [ BACK ]`, dan penanganan error `safe_addstr`. |
+| **2026-07-28** | `v3.1` | Antigravity AI & User | Perilisan resmi branding **`AGOES`**, penyiapan SSH Deploy Key (`id_ed25519_agoes`), penyesuaian `IdentitiesOnly yes`, pembuatan `bacaproject.md`, dan sinkronisasi awal ke repo `WhaTheFoxSay/Agoes`. |
+
+> *Catatan untuk AI / Pengembang: Selalu tambahkan baris baru pada tabel di atas setiap kali Anda melakukan pemeliharaan atau update pada repository ini.*
+
