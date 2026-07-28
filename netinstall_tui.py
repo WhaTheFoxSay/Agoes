@@ -371,7 +371,10 @@ class NetinstallTUI:
             self.downloading = True
             self.add_log(f"Downloading: routeros-{arch}-{ver}.npk ...")
             try:
-                req = urllib.request.urlopen(url)
+                # SSL Fix for macOS Python certificate verification
+                import ssl
+                ssl_ctx = ssl._create_unverified_context()
+                req = urllib.request.urlopen(url, context=ssl_ctx)
                 total_size = int(req.getheader("Content-Length", 0))
                 downloaded = 0
                 block_size = 8192
