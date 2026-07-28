@@ -7,3 +7,6 @@
 __pycache__/
 *.pyc
 .DS_Store
+
+# Local AI Context & Maintenance Guide (keep local only)
+bacaproject.md
