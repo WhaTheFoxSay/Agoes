@@ -18,14 +18,12 @@ echo "       AGOES - Universal MikroTik Netinstall Installer                "
 echo "======================================================================"
 echo ""
 
-# Docker-Style Dynamic Fetching Spinner (Emoji-Free, In-Place Overwrite)
+# Bulletproof Docker-Style Progress Spinner using Carriage Return (\r)
 run_with_sync() {
     local task_name="$1"
     shift
     local spin='|/-\'
     local i=0
-    
-    printf "  [FETCHING] %-48s [" "$task_name..."
     
     # Run command in background
     "$@" >/dev/null 2>&1 &
@@ -33,13 +31,12 @@ run_with_sync() {
     
     while kill -0 "$pid" 2>/dev/null; do
         i=$(( (i+1) % 4 ))
-        printf "%c" "${spin:$i:1}"
-        sleep 0.08
-        printf "\b"
+        printf "\r  [FETCHING %c] %-55s" "${spin:$i:1}" "$task_name..."
+        sleep 0.1
     done
     
     wait "$pid" 2>/dev/null || true
-    printf "OK]\n"
+    printf "\r  [OK] %-60s\n" "$task_name..."
 }
 
 # Step 1: Detect System Specification
