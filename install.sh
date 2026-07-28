@@ -19,7 +19,7 @@ echo ""
 
 # 1. Resolve real user & home directory (handles sudo)
 REAL_USER="${SUDO_USER:-$USER}"
-if [[ "$OS" == "Darwin" ]]; then
+if [[ "$(uname -s)" == "Darwin" ]]; then
     REAL_HOME=$(eval echo "~$REAL_USER")
 else
     REAL_HOME=$(getent passwd "$REAL_USER" | cut -d: -f6 || eval echo "~$REAL_USER")
@@ -99,21 +99,25 @@ fi
 
 chown -R "$REAL_USER" "$INSTALL_DIR" 2>/dev/null || true
 
-# 6. Build Engine & Create Global Shortcut
+# 6. Build Engine & Create Global Shortcut Command '/usr/local/bin/agoes'
 echo -e "${YELLOW}[5/5] Building Engine & Creating Global Shortcut ('agoes')...${NC}"
 python3 -m pip install --break-system-packages -e pynetinstall_repo >/dev/null 2>&1 || \
 python3 -m pip install -e pynetinstall_repo >/dev/null 2>&1
 
 mkdir -p /usr/local/bin
-cat << EOF > /usr/local/bin/agoes
+cat << 'EOF' > /usr/local/bin/agoes
 #!/usr/bin/env bash
-REAL_USER="\${SUDO_USER:-\$USER}"
-REAL_HOME=\$(eval echo "~\$REAL_USER")
-cd "\$REAL_HOME/Agoes" 2>/dev/null || cd "$INSTALL_DIR"
-exec sudo python3 netinstall_tui.py "\$@"
+REAL_USER="${SUDO_USER:-$USER}"
+if [[ "$(uname -s)" == "Darwin" ]]; then
+    REAL_HOME=$(eval echo "~$REAL_USER")
+else
+    REAL_HOME=$(getent passwd "$REAL_USER" | cut -d: -f6 || eval echo "~$REAL_USER")
+fi
+cd "$REAL_HOME/Agoes" 2>/dev/null || cd "$HOME/Agoes"
+exec sudo python3 netinstall_tui.py "$@"
 EOF
 
-chmod +x /usr/local/bin/agoes 2>/dev/null || true
+chmod 755 /usr/local/bin/agoes 2>/dev/null || true
 
 echo ""
 echo -e "${GREEN}======================================================================${NC}"
@@ -125,4 +129,9 @@ echo ""
 # Auto launch AGOES TUI cleanly attached to TTY
 echo -e "${YELLOW}Launching AGOES Netinstall TUI Menu now...${NC}"
 sleep 1
-exec python3 netinstall_tui.py </dev/tty
+cd "$INSTALL_DIR"
+if [ -t 0 ]; then
+    python3 netinstall_tui.py
+else
+    python3 netinstall_tui.py </dev/tty >/dev/tty 2>&1 || python3 netinstall_tui.py
+fi
