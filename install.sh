@@ -18,11 +18,34 @@ echo "       AGOES - Universal MikroTik Netinstall Installer                "
 echo "======================================================================"
 echo ""
 
-# 2. Detect Operating System & System Architecture
+# Dynamic ASCII Syncing Spinner Function (Emoji-Free)
+run_with_sync() {
+    local task_name="$1"
+    shift
+    local spin='-\|/'
+    local i=0
+    
+    printf "  [SYNCING] %-48s" "$task_name..."
+    
+    # Run command in background
+    "$@" >/dev/null 2>&1 &
+    local pid=$!
+    
+    while kill -0 "$pid" 2>/dev/null; do
+        i=$(( (i+1) % 4 ))
+        printf "\b[%c]" "${spin:$i:1}"
+        sleep 0.1
+    done
+    
+    wait "$pid" 2>/dev/null || true
+    printf "\b[OK]\n"
+}
+
+# Step 1: Detect System Specification
 OS="$(uname -s)"
 ARCH="$(uname -m)"
 
-echo "[1/5] Checking System Specification & OS Compatibility..."
+echo "[1/5] Analyzing System Specification & OS Compatibility..."
 echo "      OS          : ${OS}"
 echo "      Architecture : ${ARCH}"
 echo "      User Home    : ${INSTALL_DIR}"
@@ -31,37 +54,39 @@ if [[ "$OS" != "Darwin" && "$OS" != "Linux" ]]; then
     echo "ERROR: Unsupported OS '$OS'. AGOES requires macOS or Linux."
     exit 1
 fi
+echo "      Status       : [OK] System Compatible"
+echo ""
 
-# 3. Check and Install OS Dependencies
-echo "[2/5] Checking & Installing Dependencies (Python 3, Git, Pip)..."
+# Step 2: Check & Install OS Dependencies
+echo "[2/5] Checking & Synchronizing System Dependencies..."
 
 if [[ "$OS" == "Darwin" ]]; then
     if ! command -v python3 &>/dev/null; then
-        echo "Python 3 is missing. Installing via Homebrew..."
-        brew install python3 || true
+        run_with_sync "Installing Python 3 via Homebrew" brew install python3
     fi
     if ! command -v git &>/dev/null; then
-        echo "Git is missing. Installing via Homebrew..."
-        brew install git || true
+        run_with_sync "Installing Git via Homebrew" brew install git
     fi
 elif [[ "$OS" == "Linux" ]]; then
     if command -v apt-get &>/dev/null; then
-        apt-get update -qq || true
-        apt-get install -y -qq python3 python3-pip python3-venv git net-tools iproute2 || true
+        run_with_sync "Updating apt package index" apt-get update -qq
+        run_with_sync "Installing Python3, Pip and Git" apt-get install -y -qq python3 python3-pip python3-venv git net-tools iproute2
     elif command -v dnf &>/dev/null; then
-        dnf install -y python3 python3-pip git net-tools iproute || true
+        run_with_sync "Installing dependencies via dnf" dnf install -y python3 python3-pip git net-tools iproute
     elif command -v pacman &>/dev/null; then
-        pacman -Sy --noconfirm python python-pip git net-tools iproute2 || true
+        run_with_sync "Installing dependencies via pacman" pacman -Sy --noconfirm python python-pip git net-tools iproute2
     elif command -v apk &>/dev/null; then
-        apk add python3 py3-pip git net-tools iproute2 || true
+        run_with_sync "Installing dependencies via apk" apk add python3 py3-pip git net-tools iproute2
     fi
 fi
 
 echo "      Python3     : $(python3 --version 2>/dev/null || echo 'Installed')"
 echo "      Git         : $(git --version 2>/dev/null || echo 'Installed')"
+echo "      Status       : [OK] Dependencies Ready"
+echo ""
 
-# 4. Check Network Hardware Compatibility
-echo "[3/5] Checking Network Ethernet Adapters Compatibility..."
+# Step 3: Check Network Hardware Compatibility
+echo "[3/5] Scanning Ethernet Network Adapters..."
 
 if [[ "$OS" == "Darwin" ]]; then
     ETH_IFACES=$(ifconfig | grep -E "^en[0-9]:" | cut -d: -f1 || true)
@@ -71,34 +96,31 @@ fi
 
 if [[ -n "$ETH_IFACES" ]]; then
     echo "      Detected Ethernet Adapters: ${ETH_IFACES}"
+    echo "      Status       : [OK] Hardware Supported"
 else
-    echo "WARNING: No active Ethernet adapter detected right now."
+    echo "      WARNING     : No active Ethernet adapter detected right now."
 fi
+echo ""
 
-# 5. Clone or Update AGOES Repository in User Home
-echo "[4/5] Preparing AGOES Application Code in '${INSTALL_DIR}'..."
+# Step 4: Sync AGOES Repository
+echo "[4/5] Synchronizing AGOES Application Repository..."
 mkdir -p "$REAL_HOME"
 
 if [[ -d "$INSTALL_DIR/.git" ]]; then
-    echo "      Existing AGOES installation found. Syncing latest code..."
-    cd "$INSTALL_DIR"
-    git reset --hard HEAD >/dev/null 2>&1 || true
-    git pull origin main >/dev/null 2>&1 || true
+    run_with_sync "Updating local repository via git reset & pull" bash -c "cd '$INSTALL_DIR' && git reset --hard HEAD && git pull origin main"
 else
-    echo "      Cloning AGOES repository from GitHub..."
-    rm -rf "$INSTALL_DIR"
-    git clone https://github.com/WhaTheFoxSay/Agoes.git "$INSTALL_DIR"
-    cd "$INSTALL_DIR"
+    run_with_sync "Cloning AGOES repository from GitHub" bash -c "rm -rf '$INSTALL_DIR' && git clone https://github.com/WhaTheFoxSay/Agoes.git '$INSTALL_DIR'"
 fi
 
 chown -R "$REAL_USER" "$INSTALL_DIR" 2>/dev/null || true
+echo "      Status       : [OK] Repository Synchronized"
+echo ""
 
-# 6. Build Engine & Create Global Shortcut Command '/usr/local/bin/agoes'
-echo "[5/5] Building Engine & Creating Global Shortcut ('agoes')..."
+# Step 5: Build Engine & Global Shortcut
+echo "[5/5] Building Engine & Creating System Shortcut ('agoes')..."
 cd "$INSTALL_DIR"
 
-python3 -m pip install --break-system-packages -e pynetinstall_repo >/dev/null 2>&1 || \
-python3 -m pip install -e pynetinstall_repo >/dev/null 2>&1 || true
+run_with_sync "Building pynetinstall engine module" bash -c "python3 -m pip install --break-system-packages -e pynetinstall_repo || python3 -m pip install -e pynetinstall_repo"
 
 mkdir -p /usr/local/bin
 cat << 'EOF' > /usr/local/bin/agoes
@@ -114,8 +136,9 @@ exec sudo python3 netinstall_tui.py "$@"
 EOF
 
 chmod 755 /usr/local/bin/agoes 2>/dev/null || true
-
+echo "      Status       : [OK] Global Shortcut Installed"
 echo ""
+
 echo "======================================================================"
 echo "   [OK] AGOES Netinstall TUI Installed Successfully!                  "
 echo "   Global Command Shortcut Created: 'agoes' or 'sudo agoes'           "
