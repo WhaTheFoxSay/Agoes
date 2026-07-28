@@ -88,11 +88,13 @@ echo -e "${YELLOW}[4/5] Preparing AGOES Application Code in '${INSTALL_DIR}'...$
 mkdir -p "$REAL_HOME"
 
 if [[ -d "$INSTALL_DIR/.git" ]]; then
-    echo -e "      Existing AGOES installation found. Updating via git pull..."
+    echo -e "      Existing AGOES installation found. Syncing latest code..."
     cd "$INSTALL_DIR"
-    git pull origin main || true
+    git reset --hard HEAD >/dev/null 2>&1 || true
+    git pull origin main >/dev/null 2>&1 || true
 else
     echo -e "      Cloning AGOES repository from GitHub..."
+    rm -rf "$INSTALL_DIR"
     git clone https://github.com/WhaTheFoxSay/Agoes.git "$INSTALL_DIR"
     cd "$INSTALL_DIR"
 fi
