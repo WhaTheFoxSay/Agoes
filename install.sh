@@ -96,11 +96,16 @@ python3 -m pip install --break-system-packages -e pynetinstall_repo >/dev/null 2
 python3 -m pip install -e pynetinstall_repo >/dev/null 2>&1
 
 # Create convenient global command 'agoes'
-if [[ -w "/usr/local/bin" || "$EUID" -eq 0 ]]; then
-    cat << 'EOF' | sudo tee /usr/local/bin/agoes >/dev/null
-#!/usr/bin/env bash
-cd "$HOME/Agoes" && exec sudo python3 netinstall_tui.py "$@"
-EOF
+AGOES_SCRIPT='#!/usr/bin/env bash
+INSTALL_DIR="'"$INSTALL_DIR"'"
+cd "$INSTALL_DIR" && exec sudo python3 netinstall_tui.py "$@"'
+
+if [[ -w "/usr/local/bin" ]]; then
+    echo "$AGOES_SCRIPT" > /usr/local/bin/agoes
+    chmod +x /usr/local/bin/agoes
+else
+    echo "$AGOES_SCRIPT" | sudo -n tee /usr/local/bin/agoes >/dev/null 2>&1 || \
+    echo "$AGOES_SCRIPT" | sudo tee /usr/local/bin/agoes >/dev/null 2>&1 || true
     sudo chmod +x /usr/local/bin/agoes 2>/dev/null || true
 fi
 
