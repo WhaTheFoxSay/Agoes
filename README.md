@@ -38,15 +38,20 @@ The installer will automatically:
 
 ---
 
-### 🛠️ Manual Installation
+### 🖥️ How to Open & Run AGOES
 
-If you prefer manual setup:
+After running the 1-liner installer, you can open AGOES anytime using either:
+
+#### Option A: Shortcut Command (Recommended)
+Just open any terminal window and type:
 
 ```bash
-git clone https://github.com/WhaTheFoxSay/Agoes.git
-cd Agoes
-python3 -m pip install --break-system-packages -e pynetinstall_repo
-sudo python3 netinstall_tui.py
+sudo agoes
+```
+
+#### Option B: Direct Python Command
+```bash
+cd ~/Agoes && sudo python3 netinstall_tui.py
 ```
 
 ---

@@ -91,9 +91,18 @@ else
 fi
 
 # Install Python Engine Dependencies
-echo -e "${YELLOW}[5/5] Building & Installing pynetinstall Engine...${NC}"
+echo -e "${YELLOW}[5/5] Building & Installing pynetinstall Engine & Command Shortcut...${NC}"
 python3 -m pip install --break-system-packages -e pynetinstall_repo >/dev/null 2>&1 || \
 python3 -m pip install -e pynetinstall_repo >/dev/null 2>&1
+
+# Create convenient global command 'agoes'
+if [[ -w "/usr/local/bin" || "$EUID" -eq 0 ]]; then
+    cat << 'EOF' | sudo tee /usr/local/bin/agoes >/dev/null
+#!/usr/bin/env bash
+cd "$HOME/Agoes" && exec sudo python3 netinstall_tui.py "$@"
+EOF
+    sudo chmod +x /usr/local/bin/agoes 2>/dev/null || true
+fi
 
 echo ""
 echo -e "${GREEN}======================================================================${NC}"
